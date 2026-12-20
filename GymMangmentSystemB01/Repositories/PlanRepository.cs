@@ -18,6 +18,25 @@ namespace GymMangmentSystemB01.Repositories
         {
             var plans = await _dbContext.Plans.AsNoTracking().ToListAsync();
             return plans;
-        } 
+        }
+
+        public async Task<Plan?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            return await _dbContext.Plans.FindAsync([id], cancellationToken);
+        }
+
+        public async Task<int> UpdateAsync(CancellationToken cancellationToken = default) 
+        {
+            
+            try 
+            {
+                return await _dbContext.SaveChangesAsync(cancellationToken);
+            }
+            catch (DbUpdateException ex)
+            {
+                Console.WriteLine(ex);
+                return 0;
+            }
+        }
     }
 }

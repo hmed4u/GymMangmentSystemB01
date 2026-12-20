@@ -15,6 +15,7 @@ namespace GymMangmentSystemB01
             builder.Services.AddControllersWithViews();
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMemberShipRepository, MemberShipRepository>();
 
             builder.Services.AddDbContext<GymDbContext>(options => 
             {

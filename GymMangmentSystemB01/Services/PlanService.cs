@@ -1,4 +1,5 @@
-﻿using GymMangmentSystemB01.IRepositories;
+﻿using AutoMapper;
+using GymMangmentSystemB01.IRepositories;
 using GymMangmentSystemB01.IServices;
 using GymMangmentSystemB01.ViewModels.PlanViewModels;
 
@@ -9,26 +10,18 @@ namespace GymMangmentSystemB01.Services
 
         private readonly IPlanRepository _planRepository;
         private readonly IMemberShipRepository _memberShipRepository;
+        private readonly IMapper _mapper;
 
-        public PlanService(IPlanRepository _planRepository, IMemberShipRepository memberShipRepository)
+        public PlanService(IPlanRepository _planRepository, IMemberShipRepository memberShipRepository, IMapper mapper)
         {
             this._planRepository = _planRepository;
             this._memberShipRepository = memberShipRepository;
+            this._mapper = mapper;
         }
         public async Task<IEnumerable<PlanViewModel>> GetAllAsync(CancellationToken cancellationToken) 
         {
             var plans = await _planRepository.GetAllAsync(cancellationToken);
-
-            var planViewModels = plans.Select(p => new PlanViewModel    
-            {
-                Id = p.Id,
-                Name = p.Name,
-                Description = p.Description,
-                DurationDays = p.DurationDays,
-                Price = p.Price,
-                IsActive = p.IsActive
-            });
-            return planViewModels;
+            return _mapper.Map<IEnumerable<PlanViewModel>>(plans);
         }
         
         public async Task<UpdatePlanViewModel?> GetToUpdateAsync(int id, CancellationToken cancellationToken) 
@@ -41,15 +34,7 @@ namespace GymMangmentSystemB01.Services
             if (await HasCurrentMemberShipAsync(id, cancellationToken))
                 return null;
 
-            var UpdatedPlan = new UpdatePlanViewModel
-            {
-                PlanName = plan.Name,
-                Description = plan.Description,
-                DurationDays = plan.DurationDays,
-                Price = plan.Price
-            };
-
-            return UpdatedPlan;
+            return _mapper.Map<UpdatePlanViewModel>(plan);
 
         }
    
@@ -61,10 +46,8 @@ namespace GymMangmentSystemB01.Services
 
             if (await HasCurrentMemberShipAsync(id, cancellationToken))
                 return false;
-
-            plan.Description = updatedPlan.Description;
-            plan.Price = updatedPlan.Price;
-            plan.DurationDays = updatedPlan.DurationDays;
+            
+            _mapper.Map(updatedPlan, plan);
             plan.UpdatedAt = DateTime.Now;
 
             var result = await _planRepository.UpdateAsync(cancellationToken) > 0;

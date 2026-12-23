@@ -1,4 +1,6 @@
-﻿namespace GymMangmentSystemB01.Entities
+﻿using System.ComponentModel.DataAnnotations.Schema;
+
+namespace GymMangmentSystemB01.Entities
 {
     public class MemberShip : BaseEntity
     {
@@ -8,5 +10,7 @@
         public Member Member { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
+        [NotMapped]
+        public string status => StartDate > DateTime.UtcNow ? "Upcoming" : EndDate > DateTime.UtcNow ? "Active" : "Expired";
     }
 }
